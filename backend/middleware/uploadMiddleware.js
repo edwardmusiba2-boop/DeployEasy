@@ -2,14 +2,17 @@
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs/promises');
 
-// Location where uploaded project ZIP files will be stored
+const {
+    validateZipFile
+} = require('../services/zipValidationService');
+
 const uploadDirectory = path.join(
     __dirname,
     '../uploads/projects'
 );
 
-// Configure how uploaded files are stored
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, uploadDirectory);
@@ -25,7 +28,6 @@ const storage = multer.diskStorage({
     }
 });
 
-// Accept ZIP files only
 const fileFilter = (req, file, cb) => {
     const extension = path.extname(file.originalname).toLowerCase();
 
@@ -35,17 +37,17 @@ const fileFilter = (req, file, cb) => {
         'application/octet-stream'
     ];
 
-    if (extension !== '.zip' || !allowedMimeTypes.includes(file.mimetype)) {
-        return cb(
-            new Error('Only ZIP files are allowed.')
-        );
+    if (
+        extension !== '.zip' ||
+        !allowedMimeTypes.includes(file.mimetype)
+    ) {
+        return cb(new Error('Only ZIP files are allowed.'));
     }
 
     cb(null, true);
 };
 
-// Configure Multer
-const projectUpload = multer({
+const upload = multer({
     storage,
     fileFilter,
     limits: {
@@ -62,5 +64,40 @@ const projectUpload = multer({
         maxCount: 1
     }
 ]);
+
+const projectUpload = (req, res, next) => {
+    upload(req, res, async (uploadError) => {
+        if (uploadError) {
+            return res.status(400).json({
+                success: false,
+                message: uploadError.message
+            });
+        }
+
+        const uploadedFiles = Object.values(req.files || {})
+            .flat();
+
+        try {
+            for (const file of uploadedFiles) {
+                await validateZipFile(file.path);
+            }
+
+            next();
+
+        } catch (validationError) {
+            // Remove uploaded files if validation fails.
+            await Promise.all(
+                uploadedFiles.map(file =>
+                    fs.unlink(file.path).catch(() => {})
+                )
+            );
+
+            return res.status(400).json({
+                success: false,
+                message: validationError.message
+            });
+        }
+    });
+};
 
 module.exports = projectUpload;

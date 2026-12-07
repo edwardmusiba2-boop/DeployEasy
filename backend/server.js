@@ -3,15 +3,21 @@ const cors = require('cors');
 require('dotenv').config();
 
 const tutorialRoutes = require('./routes/tutorialRoutes');
-
 const pool = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
+const projectSubmissionRoutes = require('./routes/projectSubmissionRoutes');
+
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+
 app.use('/api/tutorials', tutorialRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/projects', projectSubmissionRoutes);
 
 // Basic API route
 app.get('/', (req, res) => {
