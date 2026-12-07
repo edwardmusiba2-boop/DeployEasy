@@ -7,11 +7,11 @@ const pool = new Pool({
 });
 
 pool.on('connect', () => {
-    console.log("Connected to PostgreSQL database");
+    console.log("Connected to database");
 });
 
 pool.on('error', (err) => {
-    console.error("Unexpected Postgresql connection error:", err.message);
+    console.error("Unexpected connection error:", err.message);
 });
 
 module.exports = pool;
