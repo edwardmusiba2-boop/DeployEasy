@@ -1,16 +1,15 @@
 
 import Navbar from './components/Navbar.jsx';
 import './App.css';
+import Hero from './components/Hero.jsx';
+import HowItWorks from './components/HowItWorks.jsx';
 
 function App() {
     return (
         <>
             <Navbar />
-
-            <main id="home" className="home-placeholder">
-                <h1>DeployEasy</h1>
-                <p>Your code deserves to be online.</p>
-            </main>
+            <Hero />
+            <HowItWorks />
         </>
     );
 }
