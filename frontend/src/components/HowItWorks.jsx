@@ -69,19 +69,9 @@ const HowItWorks = () => {
                             <h3>{step.title}</h3>
 
                             <p>{step.description}</p>
+                            <div className="card-accent-line"></div>
                         </article>
                     ))}
-                </div>
-
-                <div className="how-bottom">
-                    <p>
-                        You can learn independently or request
-                        assistance whenever you need it.
-                    </p>
-
-                    <a href="#get-started">
-                        Start your journey <span>→</span>
-                    </a>
                 </div>
 
             </div>
