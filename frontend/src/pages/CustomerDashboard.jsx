@@ -4,6 +4,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import '../styles/CustomerDashboard.css';
 
 import CustomerTutorials from '../components/CustomerTutorials.jsx';
+import CustomerSubmitProject from '../components/CustomerSubmitProject.jsx';
+import CustomerMyProjects from '../components/CustomerMyProjects.jsx';
+import CustomerProfile from '../components/CustomerProfile.jsx';
 
 const CustomerDashboard = () => {
     const navigate = useNavigate();
@@ -41,8 +44,6 @@ const CustomerDashboard = () => {
 
 const renderContent = () => {
     switch (activeSection) {
-        case 'Tutorials':
-            return <CustomerTutorials />;
              case 'Overview':
                 return (
                     <div className="dashboard-overview">
@@ -64,7 +65,7 @@ const renderContent = () => {
                                 className="dashboard-primary-btn"
                                 onClick={() => handleNavigation('Submit a Project')}
                             >
-                                Submit a Project <span>→</span>
+                                Submit a Project
                             </button>
                         </div>
 
@@ -132,6 +133,17 @@ const renderContent = () => {
                         </div>
                     </div>
                 );
+
+         case 'Tutorials':
+            return <CustomerTutorials />;
+
+        case 'Submit a Project':
+            return <CustomerSubmitProject />;
+
+        case 'My Projects':
+            return <CustomerMyProjects />;
+        case 'Profile':
+            return <CustomerProfile />;
 
             default:
                 return (
