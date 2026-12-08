@@ -1,0 +1,54 @@
+
+.register-form-panel {
+    padding-top: 35px;
+    padding-bottom: 35px;
+}
+
+.register-form-panel .auth-form-container {
+    max-width: 440px;
+}
+
+.register-form-panel .auth-form-heading {
+    margin-bottom: 25px;
+}
+
+.register-form-panel .auth-form {
+    gap: 17px;
+}
+
+.register-field-hint {
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: -3px;
+}
+
+.register-form-panel .auth-switch {
+    margin-top: 23px;
+}
+
+.register-form-panel .auth-back-link {
+    margin-top: 25px;
+}
+
+@media (max-height: 850px) and (min-width: 651px) {
+    .register-form-panel {
+        padding-top: 25px;
+        padding-bottom: 25px;
+    }
+
+    .register-form-panel .auth-form-heading {
+        margin-bottom: 18px;
+    }
+
+    .register-form-panel .auth-form {
+        gap: 13px;
+    }
+
+    .register-form-panel .auth-field input {
+        height: 48px;
+    }
+
+    .register-form-panel .auth-submit-btn {
+        height: 49px;
+    }
+}

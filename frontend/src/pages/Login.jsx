@@ -1,19 +1,71 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import '../styles/Login.css';
 
 const Login = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [message, setMessage] = useState('');
 
-    const handleSubmit = (event) => {
-        event.preventDefault();
+    const [message, setMessage] = useState(
+        location.state?.message || ''
+    );
 
-        setMessage('Login interface is ready. Authentication will be connected next.');
-    };
+    const [loading, setLoading] = useState(false);
+
+
+
+const handleSubmit = async (event) => {
+    event.preventDefault();
+    setMessage('');
+
+    try {
+        setLoading(true);
+
+        const response = await fetch(
+            `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/login`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Login failed.');
+        }
+
+        if (!data.token || !data.user) {
+            throw new Error('Invalid response received from the server.');
+        }
+
+        sessionStorage.setItem('token', data.token);
+        sessionStorage.setItem('user', JSON.stringify(data.user));
+
+        if (data.user.role === 'admin') {
+            navigate('/admin/dashboard');
+        } else {
+            navigate('/customer/dashboard');
+        }
+
+    } catch (error) {
+        setMessage(error.message || 'Unable to connect to the server.');
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     return (
         <main className="auth-page">
@@ -101,9 +153,13 @@ const Login = () => {
                             </div>
                         </div>
 
-                        <button type="submit" className="auth-submit-btn">
-                            Sign In
-                            <span>→</span>
+                        <button
+                            type="submit"
+                            className="auth-submit-btn"
+                            disabled={loading}
+                        >
+                            {loading ? 'Signing In...' : 'Login In'}
+                    
                         </button>
 
                         {message && (

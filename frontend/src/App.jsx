@@ -9,6 +9,7 @@ import About from './components/About.jsx';
 import Footer from './components/Footer.jsx';
 
 import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
 
 import './App.css';
 
@@ -33,10 +34,7 @@ function App() {
 
             <Route path="/login" element={<Login />} />
 
-            <Route
-                path="/register"
-                element={<h1>Register Page</h1>}
-            />
+            <Route path="/register" element={<Register />} />
         </Routes>
     );
 }
