@@ -240,6 +240,118 @@ const getAllSubmissions = async (req, res) => {
 };
 
 
+const downloadProjectFile = async (req, res) => {
+    try {
+        const projectId = Number(req.params.projectId);
+        const { fileType } = req.params;
+
+        // Validate project ID.
+        if (!Number.isInteger(projectId) || projectId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid project ID.'
+            });
+        }
+
+        // Accept only the two supported file types.
+        if (!['frontend', 'backend'].includes(fileType)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid project file type.'
+            });
+        }
+
+        const result = await pool.query(
+            `SELECT
+                project_id,
+                project_name,
+                frontend_zip_path,
+                backend_zip_path
+             FROM project_submissions
+             WHERE project_id = $1`,
+            [projectId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Project submission not found.'
+            });
+        }
+
+        const project = result.rows[0];
+
+        const storedPath = fileType === 'frontend'
+            ? project.frontend_zip_path
+            : project.backend_zip_path;
+
+        if (!storedPath) {
+            return res.status(404).json({
+                success: false,
+                message: `No ${fileType} ZIP file was uploaded for this project.`
+            });
+        }
+
+        // Resolve the file inside the designated upload directory.
+        const uploadDirectory = path.resolve(
+            __dirname,
+            '../uploads/projects'
+        );
+
+        const filePath = path.resolve(
+            uploadDirectory,
+            path.basename(storedPath)
+        );
+
+        // Ensure the resolved path remains inside the upload directory.
+        if (path.dirname(filePath) !== uploadDirectory) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid project file path.'
+            });
+        }
+
+        // Confirm that the file exists and is a regular file.
+        const fileStats = await fs.stat(filePath);
+
+        if (!fileStats.isFile()) {
+            return res.status(404).json({
+                success: false,
+                message: 'Project ZIP file not found.'
+            });
+        }
+
+        const downloadName = `${fileType}-project-${projectId}.zip`;
+
+        return res.download(filePath, downloadName, (error) => {
+            if (error && !res.headersSent) {
+                console.error('Project file download error:', error.message);
+
+                res.status(500).json({
+                    success: false,
+                    message: 'Unable to download the project file.'
+                });
+            }
+        });
+
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            return res.status(404).json({
+                success: false,
+                message: 'Project ZIP file not found on the server.'
+            });
+        }
+
+        console.error('Project file download error:', error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to download the project file.'
+        });
+    }
+};
+
+
 const updateProjectSubmission = async (req, res) => {
     try {
         const projectId = Number(req.params.projectId);
@@ -368,10 +480,10 @@ const updateProjectSubmission = async (req, res) => {
 };
 
 
-
 module.exports = {
     createProjectSubmission,
     getMySubmissions,
     getAllSubmissions,
+    downloadProjectFile,
     updateProjectSubmission
 };

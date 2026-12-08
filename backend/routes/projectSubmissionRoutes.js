@@ -14,7 +14,8 @@ const {
     createProjectSubmission, 
     getMySubmissions,
     getAllSubmissions,
-    updateProjectSubmission
+    updateProjectSubmission,
+    downloadProjectFile
 } = require('../controllers/projectSubmissionController');
 
 // Customer submits a project for hosting assistance.
@@ -40,6 +41,28 @@ router.get(
     authenticateUser,
     authorizeRoles('admin'),
     getAllSubmissions
+);
+
+// Download frontend ZIP - Admin only
+router.get(
+    '/:projectId/files/frontend',
+    authenticateUser,
+    authorizeRoles('admin'),
+    (req, res) => {
+        req.params.fileType = 'frontend';
+        downloadProjectFile(req, res);
+    }
+);
+
+// Download backend ZIP - Admin only
+router.get(
+    '/:projectId/files/backend',
+    authenticateUser,
+    authorizeRoles('admin'),
+    (req, res) => {
+        req.params.fileType = 'backend';
+        downloadProjectFile(req, res);
+    }
 );
 
 // Administrator updates a project submission.

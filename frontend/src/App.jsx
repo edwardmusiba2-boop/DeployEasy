@@ -12,6 +12,7 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 
 import CustomerDashboard from './pages/CustomerDashboard.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 
 import './App.css';
 
@@ -39,7 +40,9 @@ function App() {
             <Route path="/register" element={<Register />} />
 
             <Route path="/customer/dashboard" element={<CustomerDashboard />} />
-            
+
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+
         </Routes>
     );
 }
