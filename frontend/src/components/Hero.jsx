@@ -1,4 +1,4 @@
-
+import { Link } from 'react-router-dom';
 import '../styles/Hero.css';
 
 const Hero = () => {
@@ -23,9 +23,9 @@ const Hero = () => {
                     </p>
 
                     <div className="hero-buttons">
-                        <a href="#get-started" className="hero-primary-btn">
+                        <Link to="/register" className="nav-get-started">
                             Get Started
-                        </a>
+                        </Link>
 
                         <a href="#tutorials" className="hero-secondary-btn">
                             Explore Tutorials

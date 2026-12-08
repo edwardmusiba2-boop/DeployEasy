@@ -1,4 +1,4 @@
-
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useTheme } from '../context/useTheme.js';
 import '../styles/Navbar.css';
@@ -55,13 +55,13 @@ const Navbar = () => {
                             {theme === 'light' ? '☾' : '☀'}
                         </button>
 
-                        <a href="#signin" className="nav-signin">
+                        <Link to="/login" className="nav-signin">
                             Sign In
-                        </a>
+                        </Link>
 
-                        <a href="#get-started" className="nav-get-started">
+                        <Link to="/register" className="nav-get-started">
                             Get Started
-                        </a>
+                        </Link>
                     </div>
                 </nav>
 
@@ -74,13 +74,13 @@ const Navbar = () => {
                         {theme === 'light' ? '☾' : '☀'}
                     </button>
 
-                    <a href="#signin" className="nav-signin">
+                    <Link to="/login" className="nav-signin">
                         Sign In
-                    </a>
+                    </Link>
 
-                    <a href="#get-started" className="nav-get-started">
+                    <Link to="/register" className="nav-get-started">
                         Get Started
-                    </a>
+                    </Link>
                 </div>
 
             </div>
